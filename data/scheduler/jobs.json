@@ -1,0 +1,26 @@
+[
+  {
+    "id": "save_scheduler_state",
+    "next_run_time": "2026-06-26 21:58:34.354305+05:30",
+    "trigger": "interval[0:01:00]",
+    "added_at": "2026-06-26T16:25:34.354585+00:00"
+  },
+  {
+    "id": "quality_checks",
+    "next_run_time": "2026-06-26 22:00:34.346764+05:30",
+    "trigger": "interval[0:05:00]",
+    "added_at": "2026-06-26T16:25:34.347096+00:00"
+  },
+  {
+    "id": "drift_check",
+    "next_run_time": "2026-06-26 22:25:34.351049+05:30",
+    "trigger": "interval[0:30:00]",
+    "added_at": "2026-06-26T16:25:34.351385+00:00"
+  },
+  {
+    "id": "daily_evaluation",
+    "next_run_time": "2026-06-27 02:00:00+05:30",
+    "trigger": "cron[month='*', day='*', day_of_week='*', hour='2', minute='0']",
+    "added_at": "2026-06-26T16:25:34.353126+00:00"
+  }
+]

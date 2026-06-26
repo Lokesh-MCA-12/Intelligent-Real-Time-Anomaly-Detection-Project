@@ -1,0 +1,475 @@
+{
+  "runbooks": [
+    {
+      "id": "RB-001",
+      "anomaly_type": "spike",
+      "title": "Temperature Spike Response Runbook",
+      "symptoms": [
+        "Rapid temperature increase exceeding 20°C within 5 minutes",
+        "Temperature exceeds upper control limit (UCL) by more than 10%",
+        "Adjacent temperature sensors show no corresponding rise (localized spike)",
+        "Process control system generates high-temperature alarm",
+        "Possible accompanying pressure increase in sealed systems"
+      ],
+      "diagnostic_steps": [
+        "Step 1: Verify the spike is real — check at least 2 redundant sensors in the same zone to rule out sensor fault",
+        "Step 2: Check the rate of rise (RoR) — RoR > 5°C/min indicates an active process issue; RoR < 1°C/min may indicate sensor drift",
+        "Step 3: Identify the spike source — review recent process changes, valve positions, and control outputs in the 30 minutes before the event",
+        "Step 4: Check coolant/cooling system status — verify cooling flow rates, coolant inlet temperature, and heat exchanger differential",
+        "Step 5: Inspect for exothermic reactions — if a chemical process, check reactant feed rates and catalyst activity",
+        "Step 6: Review control valve positions — verify that control valves CV in the thermal loop are responding to controller output",
+        "Step 7: Check for blocked cooling passages — verify no fouling alarms on heat exchangers in the affected zone",
+        "Step 8: Review maintenance logs for the past 72 hours — identify any recent work that could have affected the thermal system"
+      ],
+      "resolution_steps": [
+        "If coolant flow issue: Open bypass valves and increase coolant flow by 20%; if no response within 5 minutes, activate emergency cooling",
+        "If control valve stuck: Switch affected control loop to manual and set valve to 75% open; notify maintenance for immediate valve inspection",
+        "If exothermic reaction: Reduce reactant feed rate by 50% immediately; if temperature continues to rise, initiate emergency shutdown procedure ESP-04",
+        "If sensor fault confirmed: Tag the sensor as 'suspect' in DCS, notify instrument technician, use redundant sensor for control",
+        "If source cannot be identified within 10 minutes and temperature is still rising: Initiate controlled shutdown of affected unit",
+        "Document all actions in the shift log with timestamps",
+        "Notify shift supervisor and process engineer if temperature rise exceeds 15°C from setpoint"
+      ],
+      "escalation_criteria": [
+        "Temperature exceeds safety instrumented system (SIS) setpoint — immediate SIS activation",
+        "Temperature rises more than 30°C above setpoint with no response to corrective actions within 15 minutes",
+        "Multiple redundant sensors all confirming the reading (rules out sensor fault)",
+        "Accompanying pressure rise suggesting sealed system over-pressurization",
+        "Any indication of fire, smoke, or unusual odor in the vicinity"
+      ],
+      "prevention_measures": [
+        "Conduct monthly thermal imaging surveys of all heat exchangers and cooling systems",
+        "Implement heat exchanger fouling monitoring based on differential pressure trending",
+        "Enforce mandatory valve position verification checklist after all maintenance activities",
+        "Review and validate cooling system capacity during high ambient temperature seasons",
+        "Implement predictive maintenance for cooling water pumps based on vibration trending",
+        "Maintain minimum 20% spare cooling capacity in the system design"
+      ]
+    },
+    {
+      "id": "RB-002",
+      "anomaly_type": "drift",
+      "title": "Slow Drift Anomaly Investigation Runbook",
+      "symptoms": [
+        "Monotonic trend (consistently increasing or decreasing) over hours or days",
+        "Process variable moving outside of statistical control limits (>2σ from mean)",
+        "Trend analysis alert fired; rate of change is gradual but sustained",
+        "Mass/energy balance calculations showing unexplained discrepancy",
+        "Control system increasingly compensating (valve output trending to limit)"
+      ],
+      "diagnostic_steps": [
+        "Step 1: Determine if the drift is in the sensor or the process — compare against redundant measurements and perform a two-point sensor check if accessible",
+        "Step 2: Calculate the drift rate — plot the trend over the past 24 hours and extrapolate time to alarm/trip",
+        "Step 3: Check sensor calibration date — verify calibration is current and review as-found/as-left calibration data",
+        "Step 4: Inspect sensor for physical issues — fouling, corrosion, damaged cables, wet junction boxes",
+        "Step 5: Perform mass/energy balance — reconcile flows, temperatures, and compositions to identify where the imbalance exists",
+        "Step 6: Check all manual valves in the relevant system — verify positions against P&ID, look for partially open/closed isolation valves",
+        "Step 7: Review recent operational changes — new batches, changed feed compositions, seasonal effects",
+        "Step 8: Check equipment performance — heat exchangers, pumps, compressors — are they delivering design performance?"
+      ],
+      "resolution_steps": [
+        "If sensor drift confirmed: Replace or recalibrate sensor; update calibration records; review calibration interval adequacy",
+        "If process drift due to equipment degradation: Implement compensatory control changes (adjust setpoints, increase flow rates); schedule equipment maintenance",
+        "If drift due to leak: Isolate the leak location using isolation valves; implement containment; arrange emergency repair",
+        "If drift due to fouling: Initiate cleaning procedure for the affected equipment; increase monitoring frequency",
+        "For slow drifts approaching alarm limits: Proactively notify the next shift of the trend and monitoring actions in place",
+        "Adjust alarm limits temporarily if approved by process engineer while root cause is being addressed",
+        "Create a corrective action to prevent recurrence"
+      ],
+      "escalation_criteria": [
+        "Drift rate is accelerating (second derivative is positive for rising trend)",
+        "Process variable crosses the high/high or low/low alarm limit",
+        "Safety-critical variable is drifting (pressure in SIL-rated vessel, toxic gas concentration, etc.)",
+        "Mass balance discrepancy exceeds 5% suggesting a significant uncontrolled leak",
+        "Drift affecting product quality with potential for out-of-specification batch"
+      ],
+      "prevention_measures": [
+        "Implement online drift detection algorithms with statistical process control (SPC) monitoring",
+        "Establish calibration intervals based on instrument criticality and historical drift rates",
+        "Perform quarterly mass balance audits on all major unit operations",
+        "Install redundant instruments on all critical control loops",
+        "Implement condition monitoring for all rotating equipment",
+        "Conduct annual review of all alarm setpoints and control loop performance"
+      ]
+    },
+    {
+      "id": "RB-003",
+      "anomaly_type": "flatline",
+      "title": "Stuck Sensor (Flatline) Diagnostic Runbook",
+      "symptoms": [
+        "Sensor reading is exactly constant with zero variation for more than 5 minutes",
+        "Normal process noise is absent (healthy instruments always show some variation)",
+        "Sensor reading remains constant despite known process changes occurring",
+        "Redundant sensors in the same area show normal variation",
+        "The constant value may correspond to a sensor range limit (e.g., 4mA = 0%, 20mA = 100%)"
+      ],
+      "diagnostic_steps": [
+        "Step 1: Confirm flatline duration — check historian data to determine exactly when the flatline started",
+        "Step 2: Compare with redundant sensors — identify what the actual process variable is from other instruments",
+        "Step 3: Check signal at the field — using a loop calibrator or multimeter, verify the raw signal at the field junction box is indeed constant",
+        "Step 4: Check DCS/PLC input card — verify the card is reading the raw signal correctly and no card fault alarm is present",
+        "Step 5: Inspect the transmitter — check transmitter display if available; verify power supply voltage; check for fault codes",
+        "Step 6: Test transmitter response — apply a test input or use the transmitter's loop test function to verify it can produce output changes",
+        "Step 7: Inspect signal cable — check for shorts, opens, moisture ingress in junction boxes",
+        "Step 8: Check for software/firmware issues — review DCS alarm logs for any data acquisition system errors around the time the flatline started"
+      ],
+      "resolution_steps": [
+        "If sensor/transmitter failure confirmed: Switch control loop to manual mode using actual process value from redundant sensor; arrange sensor replacement; tag faulty sensor with 'Out of Service' status",
+        "If signal cable issue: Repair cable damage or replace cable run; verify signal continuity end-to-end before restoring service",
+        "If DCS card issue: Failover to redundant I/O card if available; replace faulty card during next maintenance window",
+        "If firmware/software freeze: Attempt controlled restart of the transmitter or DAQ module; document the event and contact vendor",
+        "Mark all historian data during the flatline period as 'Suspect' or 'Maintenance' quality code",
+        "For safety-critical instruments: Do not restore loop to automatic until the repaired sensor has been calibrated and verified",
+        "Document the failure mode and update the instrument health record"
+      ],
+      "escalation_criteria": [
+        "Flatline sensor is the sole instrument for a safety-critical measurement with no redundancy",
+        "The actual process condition (from redundant sensors) is at or near alarm limits",
+        "Multiple sensors in the same area simultaneously go to flatline (potential DCS or power failure)",
+        "Flatline started immediately after a process upset, suggesting the upset may have damaged the sensor",
+        "Unable to determine actual process condition from any available instrument"
+      ],
+      "prevention_measures": [
+        "Install 'live zero' checks on all 4-20mA loops — a reading of exactly 4mA indicates a break in the loop",
+        "Implement instrument health monitoring that detects abnormal low variability using statistical variance analysis",
+        "Install redundant transmitters on all safety-critical measurements",
+        "Conduct annual functional tests of all process transmitters",
+        "Protect instrument cables with conduit and maintain separation from power cables",
+        "Implement environmental monitoring for junction boxes in harsh environments (humidity, temperature)"
+      ]
+    },
+    {
+      "id": "RB-004",
+      "anomaly_type": "oscillation",
+      "title": "Process Oscillation and Control Loop Instability Runbook",
+      "symptoms": [
+        "Regular, periodic variation in a process variable (sinusoidal or square wave pattern)",
+        "Control valve cycling continuously at a regular frequency",
+        "Process variable periodically crossing setpoint but never settling",
+        "Multiple related variables oscillating in phase or out of phase with each other",
+        "Unusual noise or vibration in equipment driven by the oscillating process"
+      ],
+      "diagnostic_steps": [
+        "Step 1: Identify the oscillation frequency and amplitude using trend analysis or FFT spectrum",
+        "Step 2: Determine if the oscillation is process-driven or control-loop-driven — switch the control loop to manual and observe; if the oscillation stops, the controller is the source",
+        "Step 3: Check PID tuning parameters — compare current Kp, Ki, Kd against original commissioning values and any recent changes",
+        "Step 4: Check for mechanical causes — valve stiction, actuator friction, pump cavitation, or resonance in the mechanical system",
+        "Step 5: Check for interaction with other control loops — examine whether adjacent control loops are also oscillating and if there is a coupling mechanism",
+        "Step 6: Check for dead time — long transportation delays combined with aggressive tuning causes oscillations; estimate dead time from step test",
+        "Step 7: Inspect valve for stiction — plot valve output (OP) vs process variable (PV); a distinctive pattern indicates valve stiction",
+        "Step 8: Review any recent changes to control logic, setpoints, or instrumentation that coincide with oscillation onset"
+      ],
+      "resolution_steps": [
+        "If PID controller tuning issue: Reduce controller gain (Kp) by 50% as first step; if oscillation dampens, re-tune using Ziegler-Nichols or IMC method",
+        "If control loop in manual resolves oscillation: Identify and fix the controller issue before returning to automatic",
+        "If valve stiction: Increase controller output deadband; arrange valve maintenance to reduce friction; consider positioner tuning",
+        "If mechanical resonance: Identify resonant frequency and modify process conditions to avoid; consider structural damping",
+        "If control loop interaction: Implement decoupling strategy or review control architecture with process engineer",
+        "For vibration-induced oscillations: Reduce operating speed or flow rate to move away from resonance; inspect for mechanical wear",
+        "Document all tuning changes in the control system change log"
+      ],
+      "escalation_criteria": [
+        "Oscillation amplitude is growing over time (unstable diverging oscillation)",
+        "Vibration amplitude approaches equipment damage limits (check equipment vibration trip setpoints)",
+        "Control valve is cycling more than 20 times per minute (excessive wear risk)",
+        "Oscillation is causing product quality excursions",
+        "Oscillation is in a safety-critical loop or safety instrumented system"
+      ],
+      "prevention_measures": [
+        "Conduct control loop performance assessment quarterly using control loop optimization software",
+        "Maintain an up-to-date register of all PID tuning parameters with version control",
+        "Implement mandatory control loop testing after any firmware or software update to control systems",
+        "Conduct annual valve performance testing (stiction, hysteresis, response time)",
+        "Install vibration monitoring on all rotating equipment with continuous FFT analysis",
+        "Implement control loop performance metrics (variability, setpoint tracking) in the operations dashboard"
+      ]
+    },
+    {
+      "id": "RB-005",
+      "anomaly_type": "spike",
+      "title": "Pressure Spike Emergency Response Runbook",
+      "symptoms": [
+        "Rapid pressure increase exceeding the normal operating range within seconds to minutes",
+        "Pressure relief valve (PRV) actuation or venting",
+        "High-high pressure alarm activation",
+        "Structural vibration or 'water hammer' sounds in piping",
+        "Correlated flow rate changes (sudden stop or increase in flow)"
+      ],
+      "diagnostic_steps": [
+        "Step 1: Check if PRV has actuated — verify PRV outlet temperature sensor for elevated reading indicating flow through relief",
+        "Step 2: Identify the pressure spike pattern — instantaneous spike (< 1 second) suggests hydraulic transient; sustained spike suggests blockage or control failure",
+        "Step 3: Locate the source of over-pressurization — trace upstream and downstream pressures to identify where pressure is building",
+        "Step 4: Check all downstream isolation valves — an unexpected closed valve in the flow path is a common cause of pressure spikes",
+        "Step 5: Verify pump and compressor operation — runaway pump or compressor with closed discharge can cause rapid pressure rise",
+        "Step 6: Check for thermal expansion — sudden temperature increase in a closed hydraulic system causes pressure spike",
+        "Step 7: Inspect check valves — a failed check valve can allow backflow and water hammer",
+        "Step 8: Review control valve position — a failed-closed control valve in a pressurized system causes rapid upstream pressure rise"
+      ],
+      "resolution_steps": [
+        "If pressure approaching PRV setpoint: Reduce feed pumping rates or compressor output by 30%; open vent valves if available",
+        "If water hammer event: Stop the pump or valve operation that caused the transient; implement slow valve stroke speed; install surge protection",
+        "If blocked downstream valve: Open the valve carefully and slowly; monitor pressure as you open",
+        "If control valve failed closed: Switch to manual control and slowly open the valve; notify maintenance immediately",
+        "If PRV has actuated: Do NOT reset PRV until the overpressure cause is identified and resolved; check PRV for seat damage after actuation",
+        "Monitor downstream equipment for any impact from the pressure transient",
+        "File a pressure excursion report if pressure exceeded design pressure at any point"
+      ],
+      "escalation_criteria": [
+        "Pressure exceeds the equipment design pressure (MAWP)",
+        "PRV has actuated and pressure is not stabilizing after 5 minutes",
+        "Multiple pressure relief devices actuating simultaneously",
+        "Evidence of structural distortion, visible leaks, or joint failure",
+        "Pressure spike in system containing flammable, toxic, or high-temperature fluids"
+      ],
+      "prevention_measures": [
+        "Conduct annual PRV inspection and set pressure verification",
+        "Install pressure surge analysis for all pump start/stop operations",
+        "Implement slow-close check valves and variable speed drives on large pump systems",
+        "Design maximum allowable operating pressure (MAOP) to be 90% of MAWP to provide margin",
+        "Install pressure transmitters upstream and downstream of all major isolation valves",
+        "Conduct HAZOP review for all new or modified pressure systems"
+      ]
+    },
+    {
+      "id": "RB-006",
+      "anomaly_type": "drift",
+      "title": "Corrosion and Fouling-Induced Drift Runbook",
+      "symptoms": [
+        "Gradually increasing pressure drop across heat exchangers, filters, or pipeline sections",
+        "Decreasing heat transfer efficiency (increasing temperature approach in heat exchangers)",
+        "Flow rate declining despite constant pump head",
+        "Increasing energy consumption to maintain the same process output",
+        "Drift in sensor readings possibly caused by sensor fouling"
+      ],
+      "diagnostic_steps": [
+        "Step 1: Calculate heat exchanger efficiency using inlet/outlet temperatures and flow rates; compare to design and historical baseline",
+        "Step 2: Plot pressure drop trend across filters and strainers — increasing dP indicates particulate buildup",
+        "Step 3: Inspect fluid quality — take samples for turbidity, suspended solids, biological growth indicators",
+        "Step 4: Review water treatment chemistry (for cooling water systems) — check pH, conductivity, biocide levels, corrosion inhibitor levels",
+        "Step 5: Use ultrasonic thickness measurement on pipe walls in high-velocity zones to detect corrosion thinning",
+        "Step 6: Inspect sensor surfaces — visually check for deposits on temperature probes, pH electrodes, flow meter elements",
+        "Step 7: Review cleaning and inspection history for the suspected equipment",
+        "Step 8: Check for changes in fluid composition or operating conditions that may have accelerated fouling"
+      ],
+      "resolution_steps": [
+        "If heat exchanger fouling: Initiate CIP (Clean-In-Place) if available; schedule mechanical cleaning during next maintenance window; adjust anti-fouling chemical treatment",
+        "If filter/strainer plugging: Backwash or replace filter elements; investigate why fouling rate increased",
+        "If corrosion detected: Sample fluid for corrosivity indicators; review inhibitor program; isolate and repair affected section; conduct integrity assessment",
+        "If sensor fouling: Clean sensor in-place or replace; verify calibration after cleaning; increase cleaning frequency",
+        "If biological fouling: Shock dose biocide in the system; increase biocide monitoring frequency; review biocide program design",
+        "Implement enhanced monitoring at twice normal frequency until system performance is restored",
+        "Document fouling rates to improve predictive maintenance scheduling"
+      ],
+      "escalation_criteria": [
+        "Wall thickness measurements indicate remaining life less than 12 months at current corrosion rate",
+        "Filter differential pressure has reached 100% of maximum design dP",
+        "Process cannot be maintained at target conditions despite maximum compensation",
+        "Microbiological contamination detected in a process that has sterility requirements"
+      ],
+      "prevention_measures": [
+        "Implement an online corrosion monitoring program using corrosion coupons and online probes",
+        "Optimize water treatment chemistry with monthly water quality audits",
+        "Design systems with online filter bypass capability to allow maintenance without shutdown",
+        "Implement fouling prediction models based on fluid composition and operating conditions",
+        "Conduct annual inspection of all heat exchangers using borescope or hydro-blast testing",
+        "Install permanent ultrasonic thickness monitoring on high-risk pipeline sections"
+      ]
+    },
+    {
+      "id": "RB-007",
+      "anomaly_type": "flatline",
+      "title": "Data Acquisition and Communication Failure Runbook",
+      "symptoms": [
+        "Multiple sensors in the same cabinet, loop, or network segment simultaneously going to flatline or constant value",
+        "DCS shows 'bad quality' or 'communication fault' flag on affected tags",
+        "Historian showing gaps or repeated identical values for affected tags",
+        "Network diagnostics showing packet loss or timeout errors for the affected segment",
+        "Equipment shows normal operation on local indicators while DCS shows abnormal"
+      ],
+      "diagnostic_steps": [
+        "Step 1: Check the scope of the problem — how many sensors are affected? If multiple, look for common infrastructure (same I/O card, same network segment, same gateway)",
+        "Step 2: Check DCS system alarms — look for I/O card faults, network faults, or fieldbus communication errors",
+        "Step 3: Verify physical layer — check network switch status lights, fieldbus terminators, cable integrity at accessible points",
+        "Step 4: Check power supplies — verify I/O card power supply voltages; check UPS status if applicable",
+        "Step 5: Compare DCS reading vs field instrument local display — if field shows a different value, communication is the issue",
+        "Step 6: Ping/poll affected field devices — use diagnostic software to query device status and check last known good value",
+        "Step 7: Review DCS event log for system-level faults, module restarts, or communication errors",
+        "Step 8: Check for recent changes — firmware updates, network configuration changes, new device installations on the same segment"
+      ],
+      "resolution_steps": [
+        "If DCS I/O card fault: Replace faulty I/O card with spare; verify all channels restore after replacement",
+        "If network communication fault: Identify and isolate faulty network segment; switch to backup network path if available",
+        "If fieldbus device offline: Attempt device reset via fieldbus diagnostic tool; check device power supply; replace device if required",
+        "If firmware/software issue: Roll back recent firmware updates if correlated; contact DCS vendor support",
+        "If power supply fault: Switch to backup power supply; schedule primary supply repair",
+        "Mark all affected historian data during the fault period with appropriate quality codes",
+        "Verify all restored sensors against field reference before returning loops to automatic control"
+      ],
+      "escalation_criteria": [
+        "Communication fault affects safety instrumented system (SIS) inputs",
+        "Loss of monitoring for more than 20% of sensors in a process area",
+        "Communication fault cannot be resolved by standard recovery procedures",
+        "Fault is intermittent and cannot be reliably replicated for diagnosis",
+        "Loss of communication triggers a safety interlock action"
+      ],
+      "prevention_measures": [
+        "Implement redundant communication networks (ring topology or dual networks) for critical systems",
+        "Install UPS on all DCS cabinets and field junction boxes in critical areas",
+        "Conduct bi-annual communication network health assessment",
+        "Maintain an up-to-date spare parts inventory for all critical DCS components",
+        "Implement network monitoring with automatic alerting for packet loss and latency",
+        "Apply firmware updates only during planned maintenance windows with full rollback capability"
+      ]
+    },
+    {
+      "id": "RB-008",
+      "anomaly_type": "oscillation",
+      "title": "Rotating Equipment Vibration Anomaly Runbook",
+      "symptoms": [
+        "Vibration amplitude exceeding ISO 10816 alarm threshold for the equipment class",
+        "New frequency components appearing in vibration spectrum",
+        "Rapid increase in vibration amplitude (bearing fault progression)",
+        "Unusual audible noise from equipment (grinding, squealing, knocking)",
+        "Elevated bearing temperatures co-occurring with vibration increase"
+      ],
+      "diagnostic_steps": [
+        "Step 1: Record vibration spectrum (FFT) immediately — capture the frequency signature before any intervention",
+        "Step 2: Identify the dominant frequency — compare to running speed (1×, 2×), bearing defect frequencies (BPFO, BPFI, BSF), gear mesh frequencies",
+        "Step 3: Check lube oil system — verify oil pressure, temperature, and flow to all bearings; inspect for metal particles in oil",
+        "Step 4: Check alignment — for coupled machines, check for misalignment signatures (dominant 2× axial vibration)",
+        "Step 5: Check balance — for fans and pumps, check for 1× vibration dominant, possibly combined with phase analysis",
+        "Step 6: Check for cavitation (pumps) — characteristic random broadband noise increase; verify NPSH available vs required",
+        "Step 7: Review operational changes — speed changes, load changes, process fluid changes that could affect vibration",
+        "Step 8: Compare with historical baseline spectrum — identify new frequencies or amplitude trends"
+      ],
+      "resolution_steps": [
+        "If bearing fault detected: Reduce speed or load if possible to extend bearing life; schedule bearing replacement at next available opportunity; increase monitoring frequency to daily readings",
+        "If misalignment: Shut down and re-align machine; verify soft foot correction; document alignment readings before and after",
+        "If imbalance: Schedule balancing during next maintenance window; check for buildup or missing balancing weights",
+        "If cavitation: Increase suction pressure or reduce flow rate to resolve NPSH deficit; inspect impeller for cavitation erosion",
+        "If lube oil system fault: Restore oil pressure/flow immediately; if bearing temperature is rising, shut down equipment",
+        "If vibration exceeds trip setpoint: Allow protection system to trip the machine; do not bypass trip",
+        "Conduct physical inspection during next scheduled shutdown"
+      ],
+      "escalation_criteria": [
+        "Vibration amplitude exceeding trip threshold and equipment is not shutting down",
+        "Bearing temperature rising above 90°C or increasing more than 20°C in 30 minutes",
+        "Metal particles detected in lube oil sample indicating active bearing or gear wear",
+        "Vibration amplitude has doubled in less than 24 hours (rapid fault progression)",
+        "No suitable standby equipment is available to take over the duty"
+      ],
+      "prevention_measures": [
+        "Implement continuous online vibration monitoring with automated trend alerts",
+        "Establish baseline vibration spectra for all rotating equipment during commissioning and after major maintenance",
+        "Conduct quarterly oil analysis on all oil-lubricated machinery",
+        "Implement laser alignment for all coupled rotating machines at every rebuild",
+        "Perform annual thermographic inspection of all electrical motors",
+        "Use condition-based maintenance intervals driven by vibration trend data rather than fixed time intervals"
+      ]
+    },
+    {
+      "id": "RB-009",
+      "anomaly_type": "spike",
+      "title": "Gas Detector Alarm Response Runbook",
+      "symptoms": [
+        "Gas detector reading above STEL or TWA threshold for toxic gases, or above LEL threshold for flammable gases",
+        "Multiple detectors in adjacent areas alarming (cloud or plume event)",
+        "Single detector alarming (possible point source leak at or near the detector)",
+        "Alarm correlates with recent maintenance, process changes, or equipment failure"
+      ],
+      "diagnostic_steps": [
+        "Step 1: Verify the alarm is real — check if a technician recently conducted bump testing or calibration that could cause the alarm",
+        "Step 2: Correlate with other detectors — if only one detector is alarming, determine wind direction and check nearby detectors downwind",
+        "Step 3: Identify potential sources in the alarm zone — review P&ID for flanges, valves, seals, and vents in the area",
+        "Step 4: Check recent work orders in the affected area — any recent maintenance that could have disturbed a seal or fitting",
+        "Step 5: Check process conditions — any unexpected pressure increases, line ruptures, or equipment failures that could cause a release",
+        "Step 6: Verify detector functionality — check detector display for fault codes; verify detector has not expired calibration",
+        "Step 7: Use portable detector to investigate — from upwind, approach the suspected source area to confirm and locate the leak",
+        "Step 8: Determine leak rate and consequence — is the leak increasing, stable, or decreasing?"
+      ],
+      "resolution_steps": [
+        "Immediately notify all personnel in the affected area and initiate evacuation per emergency response plan",
+        "Contact emergency response team (ERT) and notify shift supervisor and safety officer",
+        "Establish exclusion zone based on gas type and concentration — minimum 15m radius for flammable gas above 25% LEL",
+        "Isolate the source if safe to do so from a safe distance using remote isolation valves",
+        "Ventilate the affected area using emergency ventilation fans (for indoor areas)",
+        "Do not re-enter the area until portable gas monitoring confirms concentration below safe levels",
+        "For identified leaks: Isolate, depressurize, and repair before restart; test repair before returning to service",
+        "File a safety event report and notify regulatory bodies if required by applicable regulations"
+      ],
+      "escalation_criteria": [
+        "Gas concentration exceeds IDLH (Immediately Dangerous to Life and Health) levels",
+        "Flammable gas above 25% LEL in enclosed space",
+        "Multiple detectors alarming indicating a large-scale release",
+        "Ignition source cannot be confirmed to be eliminated in the hazard zone",
+        "Any injury or potential exposure to personnel"
+      ],
+      "prevention_measures": [
+        "Conduct monthly bump testing and quarterly full calibration of all gas detectors",
+        "Implement a leak detection and repair (LDAR) program for all fugitive emission sources",
+        "Review and update the gas detector layout following any process modifications using dispersion modeling",
+        "Conduct annual gas detector coverage audit to identify blind spots",
+        "Train all operators in gas alarm response procedures annually",
+        "Install automatic shutoff systems triggered by gas detector alarms in high-risk areas"
+      ]
+    },
+    {
+      "id": "RB-010",
+      "anomaly_type": "drift",
+      "title": "Correlated Multi-Sensor Anomaly (Systemic) Runbook",
+      "symptoms": [
+        "Two or more sensors in different locations drifting in the same direction simultaneously",
+        "Cross-sensor correlation coefficient suddenly changing from historical baseline",
+        "Anomaly detected by multivariate analysis but not by individual sensor alarms",
+        "Energy or mass balance across a system section showing unexplained discrepancy",
+        "Multiple control loops simultaneously requiring increased compensation effort"
+      ],
+      "diagnostic_steps": [
+        "Step 1: Map the affected sensors on the P&ID — identify what process systems or utilities they all share",
+        "Step 2: Calculate correlation matrices for affected sensors over current vs historical periods",
+        "Step 3: Identify common utility connections — cooling water, steam, compressed air, or electrical supply that all affected equipment shares",
+        "Step 4: Check utility system performance — cooling tower, boiler, compressed air header, electrical grid stability",
+        "Step 5: Rule out common-mode sensor failure — verify if all affected sensors share the same I/O subsystem or field power supply",
+        "Step 6: Review external environmental factors — ambient temperature extremes, seasonal effects, recent weather events",
+        "Step 7: Check for upstream feed quality changes — composition, temperature, pressure, or flow changes in the feed stream",
+        "Step 8: Consult process engineer for potential process interaction mechanisms between affected variables"
+      ],
+      "resolution_steps": [
+        "If common utility degradation identified: Restore utility performance (e.g., clean cooling tower, restore steam pressure); implement load reduction on the utility system while restoring performance",
+        "If common electrical/instrumentation issue: Isolate and repair the common cause; verify all affected sensors restore to normal",
+        "If feed quality change: Adjust process setpoints to compensate for changed feed conditions; investigate and resolve feed quality issue with upstream operations",
+        "If environmental cause: Implement temporary compensatory measures; identify permanent solutions (e.g., improved insulation, weatherproofing)",
+        "Increase monitoring frequency on all affected systems until correlation returns to historical baseline",
+        "Conduct a formal root cause analysis using RCFA methodology",
+        "Update the anomaly detection model to better recognize this multivariate pattern"
+      ],
+      "escalation_criteria": [
+        "Common cause identified is a safety-critical system (fire water, emergency power, emergency cooling)",
+        "Multiple units affected and production cannot be maintained at minimum required rate",
+        "Common cause cannot be identified within 2 hours of multi-sensor anomaly detection",
+        "Environmental conditions suggest the anomaly will worsen (e.g., ambient temperature still rising)",
+        "Any sensor in the correlated group is a SIL-rated safety function input"
+      ],
+      "prevention_measures": [
+        "Implement multivariate statistical process control (MSPC) and principal component analysis (PCA) for early detection of systemic anomalies",
+        "Conduct annual review of critical utility system capacity and redundancy",
+        "Maintain updated P&ID-based dependency maps to quickly identify common-cause connections",
+        "Implement utility metering on all major shared utilities with performance trending",
+        "Conduct quarterly process integration reviews to identify potential correlated failure modes",
+        "Train operators in reading multivariate trends and cross-system correlations"
+      ]
+    }
+  ],
+  "metadata": {
+    "version": "1.0.0",
+    "total_runbooks": 10,
+    "coverage": [
+      "spike",
+      "drift",
+      "flatline",
+      "oscillation"
+    ],
+    "last_reviewed": "2024-12-01",
+    "review_cycle_months": 6
+  }
+}

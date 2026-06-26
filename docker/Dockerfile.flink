@@ -1,0 +1,12 @@
+FROM flink:1.18.0
+
+# Install python3, pip, and other system packages needed for Flink python execution
+RUN apt-get update -y && \
+    apt-get install -y python3 python3-pip python3-dev && \
+    rm -rf /var/lib/apt/lists/*
+
+# Create symbolic link so 'python' points to 'python3'
+RUN ln -sf /usr/bin/python3 /usr/bin/python
+
+# Install PyFlink matching the cluster version, and other requirements
+RUN pip3 install --no-cache-dir apache-flink==1.18.0 confluent-kafka==2.3.0 pyarrow==11.0.0 deltalake==0.14.0 pandas==2.2.0

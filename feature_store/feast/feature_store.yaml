@@ -1,0 +1,63 @@
+"""
+feature_store.yaml
+==================
+Feast Feature Store configuration for the Intelligent Real-Time
+Anomaly Detection platform.
+
+This file is read by the Feast SDK at runtime. It configures:
+  - The project name and provider
+  - The offline store (local Parquet / file-based)
+  - The online store (Redis for low-latency inference)
+  - The feature registry (local SQLite file)
+  - The entity key serialisation format
+
+Environment variables (optional overrides):
+  FEAST_REDIS_HOST   - Redis host         (default: localhost)
+  FEAST_REDIS_PORT   - Redis port         (default: 6379)
+  FEAST_REDIS_DB     - Redis database idx (default: 0)
+  FEAST_REDIS_PASS   - Redis password     (default: empty)
+"""
+
+project: anomaly_detection_platform
+provider: local
+
+# ---------------------------------------------------------------------------
+# Offline Store — local file-based (Parquet) for development/demo.
+# Replace with spark / bigquery / snowflake for production.
+# ---------------------------------------------------------------------------
+offline_store:
+  type: file
+
+# ---------------------------------------------------------------------------
+# Online Store — Redis for sub-millisecond feature retrieval at inference.
+# ---------------------------------------------------------------------------
+online_store:
+  type: redis
+  connection_string: "localhost:6379"
+  # Uncomment the following for password-protected Redis:
+  # password: "${FEAST_REDIS_PASS}"
+  # db: 0
+  # ssl: false
+  # key_ttl_seconds: 86400   # 24-hour TTL for online features
+
+# ---------------------------------------------------------------------------
+# Registry — local SQLite file; switch to GCS/S3 path for production.
+# ---------------------------------------------------------------------------
+registry:
+  path: "registry/feast_registry.db"
+  cache_ttl_seconds: 60
+
+# ---------------------------------------------------------------------------
+# Entity key serialisation format.
+# Options: "json" | "proto"  (proto is more compact and preferred in prod)
+# ---------------------------------------------------------------------------
+entity_key_serialization_version: 2
+
+# ---------------------------------------------------------------------------
+# Feature Server (optional, for REST-based feature retrieval)
+# ---------------------------------------------------------------------------
+feature_server:
+  type: local
+  enabled: false
+  host: "0.0.0.0"
+  port: 6566

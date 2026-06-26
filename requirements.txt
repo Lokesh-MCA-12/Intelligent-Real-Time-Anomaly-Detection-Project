@@ -1,0 +1,36 @@
+# Lightweight Anomaly Detection Platform
+# Python 3.11+ (no version pins — pip resolves latest compatible wheels)
+
+# === Core Web Framework ===
+fastapi
+uvicorn[standard]
+pydantic
+
+# === ML (scikit-learn only, NO PyTorch) ===
+scikit-learn
+numpy
+pandas
+scipy
+joblib
+
+# === Groq API (for LLM explanations via httpx) ===
+httpx
+
+# === Scheduling (replaces Airflow) ===
+apscheduler
+
+# === Dashboard ===
+streamlit
+plotly
+
+# === Storage ===
+pyarrow
+
+# === Utilities ===
+python-dotenv
+loguru
+tqdm
+
+# === Testing ===
+pytest
+pytest-asyncio

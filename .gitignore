@@ -1,0 +1,80 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+*.whl
+
+# Virtual environments
+.env
+venv/
+.venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Data files (large)
+data/*.csv
+data/*.parquet
+data/*.json
+!data/generate_sample_data.py
+
+# MLflow artifacts
+mlruns/
+mlartifacts/
+
+# Evidently reports
+mlops/evidently/reports/*.html
+mlops/evidently/reports/*.json
+
+# Delta Lake local
+delta-lake-local/
+
+# Logs
+*.log
+logs/
+
+# Docker volumes (local)
+docker-volumes/
+
+# Secrets
+.env
+*.pem
+*.key
+secrets/
+
+# Pytest
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# mypy
+.mypy_cache/
+
+# Feast local
+feature-store/feast/data/
+feature-store/feast/registry/
+
+# Model artifacts (use MLflow instead)
+*.pkl
+*.joblib
+*.pt
+*.pth
+!ai_models/anomaly_detector/*.py

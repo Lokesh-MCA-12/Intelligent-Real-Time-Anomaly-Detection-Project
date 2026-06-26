@@ -1,0 +1,50 @@
+# ==============================================================================
+# dashboard/grafana/provisioning/datasources/prometheus.yml
+#
+# Grafana datasource provisioning for the Prometheus backend.
+# This file is mounted into Grafana at:
+#   /etc/grafana/provisioning/datasources/prometheus.yml
+#
+# Grafana reads this on startup and automatically configures the Prometheus
+# datasource — no manual UI configuration needed.
+# ==============================================================================
+
+apiVersion: 1
+
+deleteDatasources:
+  - name: Prometheus
+    orgId: 1
+
+datasources:
+  - name:      Prometheus
+    type:      prometheus
+    access:    proxy
+    orgId:     1
+    uid:       "prometheus-anomaly-detection"
+    url:       "${GF_PROMETHEUS_URL:-http://prometheus:9090}"
+    isDefault: true
+    editable:  false
+
+    jsonData:
+      httpMethod:           POST
+      timeInterval:         "15s"
+      queryTimeout:         "60s"
+      # Enable Prometheus alerting support
+      manageAlerts:         true
+      prometheusType:       Prometheus
+      prometheusVersion:    "2.48.0"
+      # Incremental querying for better performance on long time ranges
+      incrementalQuerying:  true
+      incrementalQueryOverlapWindow: "10m"
+      # Exemplars support (requires Prometheus 2.26+)
+      exemplarTraceIdDestinations:
+        - name:            "traceID"
+          datasourceUid:   "jaeger-anomaly-detection"
+
+    secureJsonData: {}  # Add basicAuthPassword here if auth is enabled
+
+    # Custom HTTP headers (optional — add auth tokens here if needed)
+    # secureJsonData:
+    #   httpHeaderValue1: "Bearer ${PROMETHEUS_AUTH_TOKEN}"
+    # jsonData:
+    #   httpHeaderName1: "Authorization"

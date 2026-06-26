@@ -1,0 +1,90 @@
+version: "3.9"
+
+# =============================================================================
+# Lightweight Anomaly Detection Platform
+# Minimal Docker Stack (2-3 containers vs 15+ in full version)
+# =============================================================================
+
+networks:
+  anomaly-net:
+    driver: bridge
+
+volumes:
+  app-data:
+  app-models:
+  app-cache:
+
+services:
+
+  # ===========================================================================
+  # APPLICATION - FastAPI + Streamlit Dashboard
+  # ===========================================================================
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.lightweight
+    container_name: anomaly-app
+    hostname: app
+    networks:
+      - anomaly-net
+    ports:
+      - "8000:8000"   # FastAPI
+      - "8501:8501"   # Streamlit Dashboard
+    environment:
+      - XAI_API_KEY=${XAI_API_KEY:-}
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./cache:/app/cache
+      - ./reports:/app/reports
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ===========================================================================
+  # SCHEDULER - APScheduler (replaces Airflow)
+  # ===========================================================================
+  scheduler:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.lightweight
+    container_name: anomaly-scheduler
+    hostname: scheduler
+    networks:
+      - anomaly-net
+    command: ["python", "-m", "scheduler.run_scheduler"]
+    environment:
+      - XAI_API_KEY=${XAI_API_KEY:-}
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./cache:/app/cache
+    restart: unless-stopped
+    depends_on:
+      - app
+
+  # ===========================================================================
+  # DATA SIMULATOR (optional - for testing)
+  # ===========================================================================
+  simulator:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.lightweight
+    container_name: anomaly-simulator
+    hostname: simulator
+    networks:
+      - anomaly-net
+    command: ["python", "-m", "data_pipeline.kafka.producer.lightweight_simulator"]
+    environment:
+      - SENSOR_COUNT=10
+      - ANOMALY_PROBABILITY=0.05
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+    profiles:
+      - testing  # Only run with: docker compose --profile testing up

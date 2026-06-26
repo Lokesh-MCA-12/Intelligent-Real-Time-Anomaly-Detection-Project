@@ -1,0 +1,35 @@
+# ==============================================================================
+# dashboard/grafana/provisioning/dashboards/dashboards.yml
+#
+# Grafana dashboard provisioning configuration.
+# This file is mounted into Grafana at:
+#   /etc/grafana/provisioning/dashboards/dashboards.yml
+#
+# Grafana reads this on startup and automatically loads all JSON dashboard
+# files from the configured path — no manual import needed.
+# ==============================================================================
+
+apiVersion: 1
+
+providers:
+  - name:            "Anomaly Detection Dashboards"
+    orgId:           1
+    type:            file
+    disableDeletion: false
+    editable:        true
+    updateIntervalSeconds: 30
+    allowUiUpdates:  true
+    options:
+      path:          "/var/lib/grafana/dashboards"
+      foldersFromFilesStructure: true
+
+  - name:            "MLOps Dashboards"
+    orgId:           1
+    type:            file
+    disableDeletion: false
+    editable:        true
+    updateIntervalSeconds: 60
+    options:
+      path:          "/var/lib/grafana/dashboards/mlops"
+      foldersFromFilesStructure: false
+      folder:        "MLOps"
