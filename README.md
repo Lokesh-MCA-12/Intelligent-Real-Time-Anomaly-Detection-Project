@@ -4,6 +4,9 @@
 
 An end-to-end production-grade platform that ingests multi-source streaming data, detects anomalies in real-time using a hybrid ML ensemble, explains every alert in plain language via an LLM-powered RAG engine, and self-heals through automated model retraining — all observable via a live Grafana dashboard.
 
+## 📺 Demo Video
+<video src="./Demo Video-Intelligent Real-Time Anomaly Detection.mp4" controls width="100%"></video>
+
 ---
 
 ## 🏗️ Architecture Overview
